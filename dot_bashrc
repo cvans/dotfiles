@@ -68,7 +68,6 @@ alias ...='cd ../..'
 alias ....='cd ../../..'
 
 alias n="nvim"
-alias d='docker'
 alias g='git'
 alias gcm='git commit -m'
 alias gcam='git commit -a -m'

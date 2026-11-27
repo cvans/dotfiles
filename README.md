@@ -35,7 +35,7 @@ Linux scripts only run when `/etc/os-release` reports `ID=arch`.
 | --- | --- |
 | `00_install-packages` | pacman (official) → yay (AUR, bootstrapped if missing) → Flatpak |
 | `05_setup-mise` | mise via the official `mise.run` installer, then global tools (claude, codex, node) from `dot_config/mise/config.toml` |
-| `10_setup-session` | greetd + Noctalia Greeter, gnome-keyring PAM, system services, docker group |
+| `10_setup-session` | greetd + Noctalia Greeter, gnome-keyring PAM, system services |
 | `10_setup-keyd` | Caps Lock → Super via keyd |
 | `10_setup-defaultapps` | MIME defaults (Helium, Luciole, Loupe, Papers, Foliate, mpv) |
 | `10_setup-yazi` | yazi plugins and flavors |

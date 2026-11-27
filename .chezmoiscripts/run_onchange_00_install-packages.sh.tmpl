@@ -118,13 +118,6 @@ app_packages=(
   yt-dlp
 )
 
-dev_packages=(
-  docker
-  docker-buildx
-  docker-compose
-  lazydocker
-)
-
 virtualization_packages=(
   # QEMU/KVM driven directly by vm-curator (AUR, below); no libvirt.
   qemu-desktop
@@ -148,7 +141,6 @@ packages=(
   "${gtk_app_packages[@]}"
   "${cli_packages[@]}"
   "${app_packages[@]}"
-  "${dev_packages[@]}"
   "${virtualization_packages[@]}"
   "${system_packages[@]}"
 )
