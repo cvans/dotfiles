@@ -74,7 +74,7 @@ alias gcm='git commit -m'
 alias gcam='git commit -a -m'
 alias gcad='git commit -a --amend'
 alias t='tmux attach || tmux new -s Work'
-alias exp="nautilus . & disown"
+alias exp="luciole . &>/dev/null & disown"
 
 function yy() {
   local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"

@@ -69,12 +69,11 @@ ocr_packages=(
 )
 
 gtk_app_packages=(
-  nautilus
-  gvfs
+  # Luciole (AUR, below) handles files, previews and archives itself; these
+  # are its GVfs backends (MTP phones, SMB shares) and media thumbnailer.
   gvfs-mtp
   gvfs-smb
-  sushi
-  file-roller
+  ffmpeg
   foliate
   loupe
   papers
@@ -127,13 +126,12 @@ dev_packages=(
 )
 
 virtualization_packages=(
-  dnsmasq
-  edk2-ovmf
-  iptables
-  libvirt
+  # QEMU/KVM driven directly by vm-curator (AUR, below); no libvirt.
   qemu-desktop
+  edk2-ovmf
   swtpm
-  virt-manager
+  passt
+  virt-viewer
 )
 
 system_packages=(
@@ -183,8 +181,10 @@ aur_packages=(
   # Umbriel compositor (pulls in xdg-desktop-portal-umbriel-git)
   umbriel-git
   helium-browser-bin
-  # Vicinae launcher (prebuilt; no official package)
-  vicinae-bin
+  # Luciole file manager + file picker (portal backend)
+  luciole-git
+  # TUI for QEMU/KVM virtual machines
+  vm-curator
   google-chrome
   1password
 )

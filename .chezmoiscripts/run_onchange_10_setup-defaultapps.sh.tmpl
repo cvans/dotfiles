@@ -22,8 +22,11 @@ echo "Browser: Helium"
 set_default helium.desktop \
   x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
 
-echo "File manager: Nautilus"
-set_default org.gnome.Nautilus.desktop inode/directory
+# Luciole is also the FileManager1 D-Bus provider ("Show in folder") via
+# ~/.local/share/dbus-1/services, and the file picker via the Umbriel portal
+# config (FileChooser=luciole;gtk), both managed outside this script.
+echo "File manager: Luciole"
+set_default dev.noctalia.luciole.desktop inode/directory
 
 echo "Images: Loupe"
 set_default org.gnome.Loupe.desktop \
@@ -45,8 +48,9 @@ set_default mpv.desktop \
   audio/mpeg audio/flac audio/ogg audio/x-wav
 
 # Terminal: Ghostty is set through ~/.config/xdg-terminals.list (managed by
-# chezmoi) for xdg-terminal-exec users. Nautilus "Open in Terminal" and the
-# Umbriel keybinds call ghostty directly.
+# chezmoi) for xdg-terminal-exec users. Luciole's "Open in Terminal" uses
+# $TERMINAL (set in the Umbriel config) and the Umbriel keybinds call ghostty
+# directly.
 
 echo "Finished setting default apps..."
 {{ end -}}

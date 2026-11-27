@@ -6,8 +6,8 @@ root/
 # files to exclude from macOS
 .config/ghostty/linux-config
 .config/umbriel/
+.local/share/dbus-1/
 .config/noctalia/
-.config/libvirt/
 .config/mise/
 .config/obsidian/
 .config/helium-browser-flags.conf

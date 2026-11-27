@@ -22,9 +22,8 @@ files = ["noctalia.toml"]
 [general]
 mod_key = "Super"
 # fcitx5 is started here instead of via XDG autostart so it is up before
-# the first text field appears. The Vicinae server stays resident so
-# `vicinae toggle` opens instantly.
-autostart = ["noctalia", "fcitx5 -d --replace", "vicinae server --replace"]
+# the first text field appears.
+autostart = ["noctalia", "fcitx5 -d --replace"]
 
 # ==============================================================================
 # Environment
@@ -82,16 +81,12 @@ natural_scroll = true
 "Mod+B" = { action = "spawn helium-browser", repeat = false }
 "Mod+Shift+B" = { action = "spawn helium-browser --incognito", repeat = false }
 "Mod+A" = { action = "spawn anki", repeat = false }
-"Mod+E" = { action = "spawn nautilus --new-window", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
 "Mod+Shift+N" = { action = "spawn ghostty -e nvim", repeat = false }
 "Mod+Shift+Slash" = { action = "spawn 1password", repeat = false }
 
-# Launcher: Vicinae (https://docs.vicinae.com). Noctalia's launcher stays
-# available on Mod+Ctrl+L.
-"Mod" = "spawn vicinae toggle"
-"Mod+Ctrl+L" = "spawn noctalia msg panel-toggle launcher"
-
 # Noctalia shell
+"Mod" = "spawn noctalia msg panel-toggle launcher"
 "Mod+S" = "spawn noctalia msg panel-toggle control-center"
 "Mod+Ctrl+S" = "spawn noctalia msg settings-toggle"
 "Alt+Tab" = "spawn noctalia msg window-switcher hold"
@@ -238,6 +233,12 @@ default_position = { x = 0, y = 0, anchor = "bottom_right" }
 default_focused = false
 default_pinned = true
 
+# Luciole's Open/Save dialogs (served through the FileChooser portal).
+[[window_rule]]
+match.app_id = "^dev.noctalia.luciole-chooser$"
+default_floating = true
+default_floating_size_px = { width = 1000, height = 700 }
+
 # Small utility windows float.
 [[window_rule]]
 match.app_id = "^(org.fcitx.fcitx5-config-qt|fcitx5-config-qt|org.pulseaudio.pavucontrol|com.github.tchx84.Flatseal)$"
@@ -246,7 +247,7 @@ default_floating = true
 # VM consoles may grab all shortcuts (keyboard inhibit); Mod+Shift+Escape
 # toggles that off. Uncomment to always keep compositor binds instead:
 # [[window_rule]]
-# match.app_id = "^virt-manager$"
+# match.app_id = "^(qemu|remote-viewer)$"
 # allow_shortcuts_inhibit = false
 
 # ==============================================================================
@@ -260,12 +261,6 @@ blur_popups = true
 [[layer_rule]]
 match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
 blur_optimized = false
-
-# Vicinae: blur behind its layer-shell window and dim the output below it.
-[[layer_rule]]
-match.namespace = "^vicinae$"
-blur = true
-dim_behind = 0.3
 
 # ==============================================================================
 # Overview
