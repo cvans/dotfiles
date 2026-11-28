@@ -12,12 +12,5 @@ return {
 ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]],
 			},
 		},
-		picker = {
-			sources = {
-				explorer = {
-					jump = { close = true }, -- auto-close the explorer on file open
-				},
-			},
-		},
 	},
 }
