@@ -20,6 +20,10 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
+finder() {
+    open "${1:-.}"
+}
+
 # Tools
 alias n="nvim"
 yy() {
