@@ -1,0 +1,52 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+formulae=(
+  btop
+  eza
+  fastfetch
+  fd
+  fzf
+  gh
+  git
+  imagemagick
+  jq
+  lazygit
+  libyaml
+  neovim
+  poppler
+  ripgrep
+  sevenzip
+  starship
+  tmux
+  yazi
+  yt-dlp
+  zoxide
+)
+
+casks=(
+  anki
+  discord
+  font-jetbrains-mono
+  font-jetbrains-mono-nerd-font
+  font-symbols-only-nerd-font
+  ghostty
+  hammerspoon
+  iina
+  karabiner-elements
+  keka
+  kitty
+  nikitabobko/tap/aerospace
+  tailscale-app
+  zed
+)
+
+echo "Installing Homebrew formulae..."
+brew install "${formulae[@]}"
+
+echo "Installing Homebrew casks..."
+brew install --cask "${casks[@]}"
+
+echo "Finished installing Homebrew packages..."
+{{- end }}

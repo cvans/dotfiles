@@ -1,0 +1,12 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+  echo "mise is already installed, skipping..."
+else
+  echo "Installing mise..."
+  curl https://mise.run | sh
+  echo "Finished installing mise..."
+fi
+{{- end }}

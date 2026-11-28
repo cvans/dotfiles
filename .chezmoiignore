@@ -4,11 +4,8 @@ root/
 {{- if eq .chezmoi.os "darwin" }}
 
 # files to exclude from macOS
-.config/ghostty/linux-config
 .config/hypr/
-.local/bin/theme-set
 .local/bin/omarchy-capture-text-japanese
-.local/bin/wallpaper-set
 .bash*
 
 {{- else if eq .chezmoi.os "linux" }}
@@ -17,7 +14,7 @@ root/
 .config/ghostty/
 .local/share/theme-library/
 .config/karabiner
-.config/skhd
+.config/mise/
 .config/starship.toml
 .aerospace.toml
 .zsh*

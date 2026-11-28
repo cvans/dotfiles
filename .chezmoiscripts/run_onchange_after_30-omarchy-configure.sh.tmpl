@@ -1,0 +1,58 @@
+{{ if eq .chezmoi.os "linux" -}}
+{{ if eq .chezmoi.osRelease.id "omarchy" -}}
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+echo "Setting default apps..."
+
+echo "Setting helium-browser as default"
+env -u BROWSER xdg-settings set default-web-browser helium.desktop
+
+echo "Setting ghostty as default"
+omarchy-default-terminal ghostty
+
+echo "Finished setting default apps..."
+
+echo "Starting keyd setup..."
+
+KEYD_SOURCE_FILE="{{ .chezmoi.sourceDir }}/root/etc/keyd/default.conf"
+KEYD_DEST_FILE="/etc/keyd/default.conf"
+
+if [[ ! -f "$KEYD_SOURCE_FILE" ]]; then
+  echo "Error: Source file '$KEYD_SOURCE_FILE' not found."
+  exit 1
+fi
+
+echo "Copying $KEYD_SOURCE_FILE to $KEYD_DEST_FILE ..."
+
+sudo cp "$KEYD_SOURCE_FILE" "$KEYD_DEST_FILE"
+
+echo "Finished keyd configuration install..."
+
+echo "Enabling and starting keyd service..."
+sudo systemctl enable --now keyd
+
+echo "Finished keyd setup..."
+
+echo "Adding current user to libvirt group..."
+
+if ! getent group libvirt >/dev/null; then
+  echo "Creating libvirt group..."
+  sudo groupadd libvirt
+fi
+
+if id -nG "$USER" | grep -qw libvirt; then
+  echo "User $USER is already in libvirt group. Nothing to do."
+else
+  sudo usermod -aG libvirt "$USER"
+  echo "User $USER added to libvirt group..."
+  echo "⚠️ Please log out and back in (or restart your session) for changes to take effect..."
+fi
+
+echo "Enabling and starting libvirt..."
+sudo systemctl enable --now libvirtd.service
+
+echo "Completed libvirt setup..."
+{{ end -}}
+{{ end -}}

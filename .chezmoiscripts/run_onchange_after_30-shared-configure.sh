@@ -19,7 +19,7 @@ yazi_pkgs=(
 
 echo "Start installing yazi packages..."
 
-for package in ${yazi_pkgs[@]}; do
+for package in "${yazi_pkgs[@]}"; do
   if ya pkg list | grep -q "$package"; then
     echo "Package already installed: $package"
   else

@@ -1,0 +1,18 @@
+# Font
+font-family = "JetBrains Mono"
+font-style = Regular
+font-size = 14
+font-thicken = false
+
+# Window
+window-padding-x = 12
+window-padding-y = 12
+window-height = 50
+window-width = 100
+
+# Styling
+background-opacity = 0.90
+background-blur-radius = 8
+
+# Current color theme
+config-file = ?theme
