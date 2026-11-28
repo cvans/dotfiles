@@ -42,11 +42,33 @@ casks=(
   zed
 )
 
-echo "Installing Homebrew formulae..."
-brew install "${formulae[@]}"
+# Only install what is missing; never upgrade or reinstall existing packages.
+installed_formulae=" $(brew list --formula -1 | tr '\n' ' ') "
+installed_casks=" $(brew list --cask -1 | tr '\n' ' ') "
 
-echo "Installing Homebrew casks..."
-brew install --cask "${casks[@]}"
+missing_formulae=()
+for f in "${formulae[@]}"; do
+  [[ "$installed_formulae" == *" ${f##*/} "* ]] || missing_formulae+=("$f")
+done
+
+missing_casks=()
+for c in "${casks[@]}"; do
+  [[ "$installed_casks" == *" ${c##*/} "* ]] || missing_casks+=("$c")
+done
+
+if ((${#missing_formulae[@]})); then
+  echo "Installing Homebrew formulae: ${missing_formulae[*]}"
+  brew install "${missing_formulae[@]}"
+else
+  echo "All Homebrew formulae already installed, skipping..."
+fi
+
+if ((${#missing_casks[@]})); then
+  echo "Installing Homebrew casks: ${missing_casks[*]}"
+  brew install --cask "${missing_casks[@]}"
+else
+  echo "All Homebrew casks already installed, skipping..."
+fi
 
 echo "Finished installing Homebrew packages..."
 {{- end }}
