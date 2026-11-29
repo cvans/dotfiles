@@ -1,31 +1,28 @@
 return {
-  {
-    "gthelding/monokai-pro.nvim",
-    config = function()
-      require("monokai-pro").setup({
-        filter = "ristretto",
-        override = function()
-          return {
-            NonText = { fg = "#948a8b" },
-            MiniIconsGrey = { fg = "#948a8b" },
-            MiniIconsRed = { fg = "#fd6883" },
-            MiniIconsBlue = { fg = "#85dacc" },
-            MiniIconsGreen = { fg = "#adda78" },
-            MiniIconsYellow = { fg = "#f9cc6c" },
-            MiniIconsOrange = { fg = "#f38d70" },
-            MiniIconsPurple = { fg = "#a8a9eb" },
-            MiniIconsAzure = { fg = "#a8a9eb" },
-            MiniIconsCyan = { fg = "#85dacc" }, -- same value as MiniIconsBlue for consistency
-          }
-        end,
-      })
-      vim.cmd([[colorscheme monokai-pro]])
-    end,
-  },
-  {
-    "LazyVim/LazyVim",
-    opts = {
-      colorscheme = "monokai-pro",
-    },
-  },
+	{
+		"loctvl842/monokai-pro.nvim",
+		lazy = false,
+		priority = 1000,
+		opts = {
+			filter = "ristretto",
+			transparent_background = true,
+			-- transparent_background only clears the editor; also clear the sidebar
+			-- and floats so the explorer and pickers don't show dark patches.
+			override_scheme = function(scheme)
+				scheme.sideBar.background = "NONE"
+				scheme.sideBarSectionHeader.background = "NONE"
+				return scheme
+			end,
+			override = function()
+				return {
+					NormalFloat = { bg = "NONE" },
+					Directory = { bg = "NONE" }, -- folder names in the explorer
+				}
+			end,
+		},
+	},
+	{
+		"LazyVim/LazyVim",
+		opts = { colorscheme = "monokai-pro" },
+	},
 }
