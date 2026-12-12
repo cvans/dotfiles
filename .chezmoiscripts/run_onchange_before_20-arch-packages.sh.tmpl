@@ -1,0 +1,57 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+packages=(
+  extra/umbriel extra/noctalia extra/noctalia-greeter extra/luciole
+  accountsservice breeze-icons ddcutil power-profiles-daemon upower
+  xdg-desktop-portal-gtk xdg-utils xdg-user-dirs xdg-terminal-exec
+  pipewire-alsa pipewire-pulse wireplumber gnome-keyring
+  bluez bluez-utils wl-clipboard grim slurp
+  noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-jetbrains-mono ttf-jetbrains-mono-nerd
+  fcitx5 fcitx5-configtool fcitx5-gtk fcitx5-qt fcitx5-mozc
+
+  gvfs-mtp gvfs-smb ffmpeg ffmpegthumbnailer poppler
+  foliate loupe papers gnome-text-editor ghostty
+  anki discord mpv obsidian spotify-launcher yt-dlp
+
+  base-devel git 7zip bash-completion bat btop duf eza fd fzf github-cli
+  imagemagick jq lazygit less man-db neovim ripgrep starship tmux
+  tree-sitter-cli unzip yazi zoxide
+  flatpak keyd samba wireguard-tools
+
+  # qemu-desktop includes SDL, VirtIO GL and virglrenderer for vm-curator.
+  qemu-desktop edk2-ovmf swtpm passt
+)
+
+if [[ -d /sys/module/amdgpu ]]; then
+  packages+=(linux-firmware-amdgpu vulkan-radeon)
+fi
+
+case "$(systemd-detect-virt --vm || true)" in
+  kvm|qemu) packages+=(qemu-guest-agent spice-vdagent) ;;
+esac
+
+sudo pacman -Syu --needed --noconfirm "${packages[@]}"
+
+if ! command -v yay >/dev/null; then
+  (
+    build_dir=$(mktemp -d)
+    trap 'rm -rf "$build_dir"' EXIT
+    git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$build_dir"
+    cd "$build_dir"
+    makepkg -si --noconfirm
+  )
+fi
+
+# Signing key required by the 1Password PKGBUILD.
+if ! gpg --list-keys 3FEF9748469ADBE15DA7CA80AC2D62742012EA22 >/dev/null 2>&1; then
+  curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | gpg --import
+fi
+
+yay -S --needed --noconfirm helium-browser-bin google-chrome 1password vm-curator
+
+sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+sudo flatpak install --system --or-update --noninteractive flathub \
+  com.yacreader.YACReader com.github.tchx84.Flatseal
+{{ end -}}

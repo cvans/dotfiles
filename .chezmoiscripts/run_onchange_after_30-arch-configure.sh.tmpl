@@ -1,0 +1,87 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+mise use --global --yes claude@latest codex@latest
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+mkdir -p "$config"/{umbriel,noctalia,fcitx5}
+xdg-user-dirs-update
+
+# Start from the packaged bindings and keep subsequent user edits.
+if [[ ! -e "$config/umbriel/config.toml" ]]; then
+  sed -e '/^\[general\]$/a autostart = ["noctalia", "fcitx5 -d --replace"]' \
+      -e '/^\[input.keyboard\]$/a layout = "us"\nvariant = "altgr-intl"' \
+      -e 's/spawn kitty/spawn ghostty/' \
+      /usr/share/umbriel/config.toml > "$config/umbriel/config.toml"
+fi
+
+if [[ ! -e "$config/fcitx5/profile" ]]; then
+  cat > "$config/fcitx5/profile" <<'PROFILE'
+[Groups/0]
+Name=Default
+Default Layout=us-altgr-intl
+DefaultIM=mozc
+
+[Groups/0/Items/0]
+Name=keyboard-us-altgr-intl
+Layout=
+
+[Groups/0/Items/1]
+Name=mozc
+Layout=
+
+[GroupOrder]
+0=Default
+PROFILE
+fi
+
+if [[ ! -e "$config/noctalia/config.toml" ]]; then
+  cat > "$config/noctalia/config.toml" <<'TOML'
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids = ["luciole"]
+TOML
+fi
+
+GIO_USE_VFS=local dbus-run-session -- gsettings set org.gnome.desktop.interface icon-theme breeze
+
+xdg-mime default helium.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
+xdg-mime default dev.noctalia.luciole.desktop inode/directory
+xdg-mime default org.gnome.Loupe.desktop image/{png,jpeg,gif,webp,avif,bmp,tiff,svg+xml}
+xdg-mime default org.gnome.Papers.desktop application/pdf
+xdg-mime default com.github.johnfactotum.Foliate.desktop application/{epub+zip,x-mobipocket-ebook,vnd.amazon.mobi8-ebook}
+xdg-mime default org.gnome.TextEditor.desktop text/plain
+xdg-mime default mpv.desktop video/{mp4,x-matroska,webm,quicktime,x-msvideo} audio/{mpeg,flac,ogg,x-wav}
+
+if [[ ! -e "$config/xdg-terminals.list" ]]; then
+  echo com.mitchellh.ghostty.desktop > "$config/xdg-terminals.list"
+fi
+
+# keyd config: {{ include "root/etc/keyd/default.conf" | sha256sum }}
+sudo install -Dm644 "{{ .chezmoi.sourceDir }}/root/etc/keyd/default.conf" /etc/keyd/default.conf
+sudo systemctl enable --now keyd accounts-daemon bluetooth power-profiles-daemon
+
+sudo tee /etc/greetd/config.toml >/dev/null <<'TOML'
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/bin/noctalia-greeter-session"
+user = "greeter"
+TOML
+
+sudo systemd-tmpfiles --create noctalia-greeter.conf
+sudo noctalia-greeter-apply-appearance --setup-system
+
+if ! grep -q pam_gnome_keyring.so /etc/pam.d/greetd; then
+  sudo sed -i \
+    -e '/^auth.*include.*system-local-login/a auth optional pam_gnome_keyring.so' \
+    -e '/^session.*include.*system-local-login/a session optional pam_gnome_keyring.so auto_start' \
+    /etc/pam.d/greetd
+fi
+
+sudo systemctl enable --force greetd.service
+echo "Reboot to start Noctalia Greeter and choose Umbriel."
+{{ end -}}
