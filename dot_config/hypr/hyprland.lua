@@ -4,11 +4,11 @@
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
 -- Disable all Omarchy default bindings. Add your own in hypr/bindings.lua.
--- omarchy_default_bindings = false
+omarchy_default_bindings = false
 --
 -- Or disable only bindings for Omarchy's preinstalled apps/web apps while
 -- keeping core window-manager bindings:
-omarchy_preinstalled_bindings = false
+-- omarchy_preinstalled_bindings = false
 
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
@@ -28,3 +28,11 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 hl.env("OMARCHY_THEME_SKIP_BACKGROUND", "1")
+hl.window_rule({
+	name = "anki",
+	match = {
+		class = "anki",
+		initial_title = "Edit.*",
+	},
+	float = true,
+})
