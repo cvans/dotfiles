@@ -6,16 +6,8 @@ export PATH="$HOME/.local/bin:$PATH"
 mise use --global --yes claude@latest codex@latest
 
 config=${XDG_CONFIG_HOME:-$HOME/.config}
-mkdir -p "$config"/{umbriel,noctalia,fcitx5}
+mkdir -p "$config"/{noctalia,fcitx5}
 xdg-user-dirs-update
-
-# Start from the packaged bindings and keep subsequent user edits.
-if [[ ! -e "$config/umbriel/config.toml" ]]; then
-  sed -e '/^\[general\]$/a autostart = ["noctalia", "fcitx5 -d --replace"]' \
-      -e '/^\[input.keyboard\]$/a layout = "us"\nvariant = "altgr-intl"' \
-      -e 's/spawn kitty/spawn ghostty/' \
-      /usr/share/umbriel/config.toml > "$config/umbriel/config.toml"
-fi
 
 if [[ ! -e "$config/fcitx5/profile" ]]; then
   cat > "$config/fcitx5/profile" <<'PROFILE'
@@ -66,10 +58,12 @@ sudo systemctl enable --now keyd accounts-daemon bluetooth power-profiles-daemon
 sudo usermod -aG libvirt "$(id -un)"
 sudo systemctl enable --now libvirtd.service
 
-# Use the system connection before the new group membership takes effect.
-sudo virsh -c qemu:///system net-autostart default
-if sudo virsh -c qemu:///system net-list --inactive --name | grep -Fxq default; then
-  sudo virsh -c qemu:///system net-start default
+# A guest may already use the outer libvirt network as its gateway and DNS server.
+if ! systemd-detect-virt --vm --quiet; then
+  sudo virsh -c qemu:///system net-autostart default
+  if sudo virsh -c qemu:///system net-list --inactive --name | grep -Fxq default; then
+    sudo virsh -c qemu:///system net-start default
+  fi
 fi
 
 sudo tee /etc/greetd/config.toml >/dev/null <<'TOML'
