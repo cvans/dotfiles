@@ -8,11 +8,23 @@ root/
 .local/bin/omarchy-capture-text-japanese
 .bash*
 
-{{- else if eq .chezmoi.os "linux" }}
+{{- else if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") }}
 
-# files to exclude from linux
+# files to exclude from Arch
+.config/hypr/
+.local/bin/omarchy-capture-text-japanese
+.config/karabiner
+.config/mise/
+.config/starship.toml
+.aerospace.toml
+.zsh*
+
+{{- else if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") }}
+
+# files to exclude from Omarchy
 .config/ghostty/
 .local/share/theme-library/
+.local/bin/theme-set
 .config/karabiner
 .config/mise/
 .config/starship.toml
