@@ -1,0 +1,417 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_PATH="$0"
+SCRIPT_NAME="${0##*/}"
+
+GHOSTTY_THEME_FILE="$HOME/.config/ghostty/theme"
+
+# Rex names an imported theme after its file name and overwrites a theme
+# with the same name in place. Every theme is imported from this one file,
+# so Rex only ever has a single "theme-set" entry.
+REX_THEME_NAME="theme-set"
+REX_THEME_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/theme-set/$REX_THEME_NAME"
+
+print_usage() {
+  printf 'Usage: %s [theme-name]\n' "$SCRIPT_NAME"
+  printf 'Run without arguments to choose a theme interactively.\n'
+}
+
+normalize_theme_name() {
+  printf '%s' "$1" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-'
+}
+
+trim() {
+  local value="$1"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s' "$value"
+}
+
+strip_quotes() {
+  local value="$1"
+  if [[ $value == \"*\" || $value == \'*\' ]]; then
+    value="${value:1:${#value}-2}"
+  fi
+  printf '%s' "$value"
+}
+
+# Prints the platform this script supports: macos or arch.
+detect_platform() {
+  local os_id=""
+
+  case "$(uname -s)" in
+  Darwin)
+    printf 'macos\n'
+    return 0
+    ;;
+  Linux)
+    if [[ -r /etc/os-release ]]; then
+      os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+    fi
+    if [[ $os_id == arch ]]; then
+      printf 'arch\n'
+      return 0
+    fi
+    ;;
+  esac
+
+  printf 'Unsupported platform: %s %s\n' "$(uname -s)" "$os_id" >&2
+  return 1
+}
+
+resolve_themes_dir() {
+  local override_dir
+  local candidate
+
+  override_dir="${THEME_LIBRARY_DIR:-}"
+  if [[ -n "$override_dir" ]]; then
+    if [[ -d "$override_dir" ]]; then
+      printf '%s\n' "$override_dir"
+      return 0
+    fi
+
+    printf 'Theme library override does not exist: %s\n' "$override_dir" >&2
+    return 1
+  fi
+
+  for candidate in \
+    "$HOME/.local/bin/share/theme-library" \
+    "$HOME/.local/share/theme-library"; do
+    if [[ -d "$candidate" ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+
+  printf 'Could not find a theme library directory.\n' >&2
+  printf 'Checked:\n' >&2
+  printf '  %s\n' "$HOME/.local/bin/share/theme-library" >&2
+  printf '  %s\n' "$HOME/.local/share/theme-library" >&2
+  return 1
+}
+
+load_theme_names() {
+  local themes_dir="$1"
+  local theme_name
+
+  THEME_NAMES=()
+  while IFS= read -r theme_name; do
+    [[ -n "$theme_name" ]] || continue
+    THEME_NAMES+=("$theme_name")
+  done < <(
+    find "$themes_dir" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | LC_ALL=C sort
+  )
+
+  if [[ ${#THEME_NAMES[@]} -eq 0 ]]; then
+    printf 'No themes were found in %s\n' "$themes_dir" >&2
+    return 1
+  fi
+}
+
+render_theme_menu() {
+  local selected_index="$1"
+  local index
+
+  clear >&2
+  printf 'Select a theme\n\n' >&2
+
+  for ((index = 0; index < ${#THEME_NAMES[@]}; index++)); do
+    if [[ $index -eq $selected_index ]]; then
+      printf ' > %s\n' "${THEME_NAMES[$index]}" >&2
+    else
+      printf '   %s\n' "${THEME_NAMES[$index]}" >&2
+    fi
+  done
+
+  printf '\nUse arrow keys or j/k to move, Enter to apply, q to quit.\n' >&2
+}
+
+read_menu_key() {
+  local key
+  local next_char
+  local final_char
+
+  IFS= read -rsn1 key || return 1
+  if [[ $key == $'\033' ]]; then
+    if IFS= read -rsn1 -t 1 next_char; then
+      key+="$next_char"
+
+      if [[ $next_char == '[' || $next_char == 'O' ]]; then
+        if IFS= read -rsn1 -t 1 final_char; then
+          key+="$final_char"
+        fi
+      fi
+    fi
+  fi
+
+  printf '%s' "$key"
+}
+
+cleanup_menu() {
+  clear >&2
+  tput cnorm >&2 2>/dev/null || true
+}
+
+interactive_select_theme() {
+  local selected_index=0
+  local theme_count="${#THEME_NAMES[@]}"
+  local key
+  local selected_theme
+
+  trap 'cleanup_menu' EXIT INT TERM
+  tput civis >&2 2>/dev/null || true
+
+  while true; do
+    render_theme_menu "$selected_index"
+    key="$(read_menu_key)" || return 1
+
+    case "$key" in
+    $'\033[A' | $'\033OA' | k | K)
+      selected_index=$(((selected_index - 1 + theme_count) % theme_count))
+      ;;
+    $'\033[B' | $'\033OB' | j | J)
+      selected_index=$(((selected_index + 1) % theme_count))
+      ;;
+    '')
+      selected_theme="${THEME_NAMES[$selected_index]}"
+      cleanup_menu
+      trap - EXIT INT TERM
+      printf '%s\n' "$selected_theme"
+      return 0
+      ;;
+    q | Q)
+      cleanup_menu
+      trap - EXIT INT TERM
+      return 130
+      ;;
+    esac
+  done
+}
+
+resolve_theme_path() {
+  local themes_dir="$1"
+  local input_name="$2"
+  local direct_path="$themes_dir/$input_name"
+  local normalized_name
+  local normalized_path
+
+  if [[ -d "$direct_path" ]]; then
+    printf '%s\n' "$direct_path"
+    return 0
+  fi
+
+  normalized_name="$(normalize_theme_name "$input_name")"
+  normalized_path="$themes_dir/$normalized_name"
+  if [[ -d "$normalized_path" ]]; then
+    printf '%s\n' "$normalized_path"
+    return 0
+  fi
+
+  printf "Theme '%s' does not exist in %s\n" "$input_name" "$themes_dir" >&2
+  return 1
+}
+
+# ---------------------------------------------------------------------------
+# Shared appliers
+# ---------------------------------------------------------------------------
+
+copy_required_file() {
+  local source_path="$1"
+  local destination_path="$2"
+
+  if [[ ! -f "$source_path" ]]; then
+    printf 'Theme is missing required file: %s\n' "$source_path" >&2
+    return 1
+  fi
+
+  mkdir -p "$(dirname "$destination_path")"
+  cp "$source_path" "$destination_path"
+}
+
+copy_optional_file() {
+  local source_path="$1"
+  local destination_path="$2"
+
+  mkdir -p "$(dirname "$destination_path")"
+  if [[ -f "$source_path" ]]; then
+    cp "$source_path" "$destination_path"
+  else
+    rm -f "$destination_path"
+  fi
+}
+
+# Theme files that are applied the same way on every platform.
+apply_common_files() {
+  local theme_path="$1"
+
+  copy_optional_file "$theme_path/eza.yml" "$HOME/.config/eza/theme.yml"
+  copy_required_file "$theme_path/neovim.lua" "$HOME/.config/nvim/lua/plugins/theme.lua"
+  copy_required_file "$theme_path/yazi.toml" "$HOME/.config/yazi/theme.toml"
+}
+
+# Ghostty's config loads this file with `config-file = ?theme`.
+apply_ghostty_theme() {
+  local theme_path="$1"
+
+  copy_required_file "$theme_path/ghostty.conf" "$GHOSTTY_THEME_FILE" || return 1
+
+  # Ghostty 1.2+ reloads its config on SIGUSR2.
+  pkill -USR2 -x ghostty 2>/dev/null || true
+}
+
+# ---------------------------------------------------------------------------
+# macOS
+# ---------------------------------------------------------------------------
+
+# Prints "light" or "dark" from MODE=... in theme.env. Defaults to dark.
+# The file is parsed, not sourced, so it can't run code.
+read_theme_mode() {
+  local theme_path="$1"
+  local env_file="$theme_path/theme.env"
+  local line
+  local mode=""
+
+  if [[ -f "$env_file" ]]; then
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      line="$(trim "$line")"
+      line="${line#export }"
+      if [[ $line == MODE=* ]]; then
+        mode="$(strip_quotes "$(trim "${line#MODE=}")")"
+      fi
+    done <"$env_file"
+  fi
+
+  mode="$(printf '%s' "${mode:-dark}" | tr '[:upper:]' '[:lower:]')"
+  case "$mode" in
+  light | dark)
+    printf '%s\n' "$mode"
+    ;;
+  *)
+    printf "Invalid MODE '%s' in %s (expected light or dark)\n" "$mode" "$env_file" >&2
+    return 1
+    ;;
+  esac
+}
+
+find_rex() {
+  local fallback="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+
+  if command -v rex >/dev/null 2>&1; then
+    command -v rex
+  elif [[ -x "$fallback" ]]; then
+    printf '%s\n' "$fallback"
+  else
+    printf 'Could not find the rex CLI.\n' >&2
+    return 1
+  fi
+}
+
+# Prints the appearance (light/dark) Rex assigned to an imported theme, or
+# nothing if it can't be read. Relies on Rex's beta prefs format, so it is
+# only used for a warning.
+rex_detected_appearance() {
+  local theme_name="$1"
+
+  defaults export com.superlogical.rex - 2>/dev/null | python3 -I -c '
+import json, plistlib, sys
+try:
+    prefs = plistlib.loads(sys.stdin.buffer.read())
+    for theme in json.loads(prefs.get("Workspace.customThemes", "[]")):
+        if theme.get("name") == sys.argv[1]:
+            print(theme.get("appearance", ""))
+            break
+except Exception:
+    pass
+' "$theme_name" 2>/dev/null || true
+}
+
+apply_rex_theme() {
+  local theme_path="$1"
+  local mode="$2"
+  local rex_bin
+  local detected
+
+  copy_required_file "$theme_path/ghostty.conf" "$REX_THEME_FILE" || return 1
+  rex_bin="$(find_rex)" || return 1
+
+  # Overwrites the "theme-set" theme in place and selects it in the slot
+  # (light/dark) Rex detects from its colors.
+  "$rex_bin" do client.theme.import path="$REX_THEME_FILE" >/dev/null || return 1
+
+  # Pin Rex's appearance to the theme's mode so that slot is the one shown.
+  "$rex_bin" do client.setting.interface.appearance.scheme value="$mode" >/dev/null || return 1
+
+  detected="$(rex_detected_appearance "$REX_THEME_NAME")"
+  if [[ -n "$detected" && "$detected" != "$mode" ]]; then
+    printf "Warning: theme.env says '%s', but Rex classified '%s' as %s.\n" "$mode" "${theme_path##*/}" "$detected" >&2
+    printf 'Rex is showing its %s theme instead. Set MODE=%s in %s to fix this.\n' \
+      "$mode" "$detected" "$theme_path/theme.env" >&2
+  fi
+}
+
+apply_theme_macos() {
+  local theme_path="$1"
+  local mode
+
+  mode="$(read_theme_mode "$theme_path")" || return 1
+
+  apply_common_files "$theme_path" || return 1
+  apply_ghostty_theme "$theme_path" || return 1
+  apply_rex_theme "$theme_path" "$mode"
+}
+
+# ---------------------------------------------------------------------------
+# Arch
+# ---------------------------------------------------------------------------
+
+apply_theme_arch() {
+  local theme_path="$1"
+
+  apply_common_files "$theme_path" || return 1
+  apply_ghostty_theme "$theme_path"
+}
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+apply_theme() {
+  local platform="$1"
+  local themes_dir="$2"
+  local requested_theme="$3"
+  local theme_path
+
+  theme_path="$(resolve_theme_path "$themes_dir" "$requested_theme")" || return 1
+  "apply_theme_$platform" "$theme_path"
+}
+
+main() {
+  local platform
+  local themes_dir
+  local selected_theme
+
+  if [[ $# -gt 1 ]]; then
+    print_usage >&2
+    return 1
+  fi
+
+  platform="$(detect_platform)" || return 1
+  themes_dir="$(resolve_themes_dir)" || return 1
+
+  if [[ $# -eq 0 ]]; then
+    if [[ ! -t 0 || ! -t 1 ]]; then
+      printf 'Interactive mode requires a terminal.\n' >&2
+      return 1
+    fi
+
+    load_theme_names "$themes_dir" || return 1
+    selected_theme="$(interactive_select_theme)" || return $?
+    exec "$SCRIPT_PATH" "$selected_theme"
+  fi
+
+  apply_theme "$platform" "$themes_dir" "$1"
+}
+
+main "$@"
