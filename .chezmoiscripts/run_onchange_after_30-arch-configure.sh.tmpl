@@ -63,6 +63,15 @@ fi
 sudo install -Dm644 "{{ .chezmoi.sourceDir }}/root/etc/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd accounts-daemon bluetooth power-profiles-daemon
 
+sudo usermod -aG libvirt "$(id -un)"
+sudo systemctl enable --now libvirtd.service
+
+# Use the system connection before the new group membership takes effect.
+sudo virsh -c qemu:///system net-autostart default
+if sudo virsh -c qemu:///system net-list --inactive --name | grep -Fxq default; then
+  sudo virsh -c qemu:///system net-start default
+fi
+
 sudo tee /etc/greetd/config.toml >/dev/null <<'TOML'
 [terminal]
 vt = 1

@@ -16,12 +16,11 @@ packages=(
   anki discord mpv obsidian spotify-launcher yt-dlp
 
   base-devel git 7zip bash-completion bat btop duf eza fd fzf github-cli
-  imagemagick jq lazygit less man-db neovim ripgrep starship tmux
+  imagemagick jq lazygit less man-db nano neovim ripgrep starship tmux
   tree-sitter-cli unzip yazi zoxide
   flatpak keyd samba wireguard-tools
 
-  # qemu-desktop includes SDL, VirtIO GL and virglrenderer for vm-curator.
-  qemu-desktop edk2-ovmf swtpm passt
+  virt-manager qemu-desktop dnsmasq nftables swtpm
 )
 
 if [[ -d /sys/module/amdgpu ]]; then
@@ -49,7 +48,7 @@ if ! gpg --list-keys 3FEF9748469ADBE15DA7CA80AC2D62742012EA22 >/dev/null 2>&1; t
   curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | gpg --import
 fi
 
-yay -S --needed --noconfirm helium-browser-bin google-chrome 1password vm-curator
+yay -S --needed --noconfirm helium-browser-bin google-chrome 1password
 
 sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 sudo flatpak install --system --or-update --noninteractive flathub \
