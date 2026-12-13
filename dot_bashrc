@@ -1,35 +1,49 @@
 # If not running interactively, don't do anything (leave this at the top of this file)
 [[ $- != *i* ]] && return
 
-export PATH="$HOME/.local/bin:$PATH"
-
-if [[ -f /etc/omarchy.conf || -f /usr/share/omarchy/default/bash/rc ]]; then
-  if [[ -f /etc/omarchy.conf ]]; then
-    source /etc/omarchy.conf
-    export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+# File system
+alias ls='eza -lh --group-directories-first --icons=auto'
+alias lsa='ls -a'
+alias lt='eza --tree --level=2 --long --icons --git'
+alias lt3='eza --tree --level=3 --long --icons --git'
+alias lta='lt -a'
+alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+alias cd="zd"
+zd() {
+  if [ $# -eq 0 ]; then
+    builtin cd ~ && return
+  elif [ -d "$1" ]; then
+    builtin cd "$1"
   else
-    export OMARCHY_PATH=/usr/share/omarchy
+    z "$@" && printf "\U000F17A9 " && pwd || echo "Error: Directory not found"
   fi
-  source "$OMARCHY_PATH/default/bash/rc"
-  alias exp="nautilus . & disown"
-  alias bgs="omarchy-theme-bg-set"
-else
-  eval "$(mise activate bash)"
-  eval "$(starship init bash)"
-  eval "$(zoxide init bash)"
-  alias exp="luciole . & disown"
-fi
+}
 
-# Add your own exports, aliases, and functions here.
-#
-# Make an alias for invoking commands you use constantly
-# alias p='python'
+# Directories
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+exp() {
+  luciole "${1:-.}" & disown
+}
+
+# Tools
 alias n="nvim"
-function yy() {
-  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+yy() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)" || return
   yazi "$@" --cwd-file="$tmp"
-  if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-    cd -- "$cwd"
+  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+    builtin cd -- "$cwd"
   fi
   rm -f -- "$tmp"
 }
+
+export EDITOR=nvim
+export SUDO_EDITOR="$EDITOR"
+export PATH="$HOME/.local/bin:$PATH"
+
+eval "$(starship init bash)"
+eval "$(zoxide init bash)"
+eval "$(mise activate bash)"

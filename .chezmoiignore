@@ -31,6 +31,7 @@ root/
 .config/mise/
 .config/starship.toml
 .aerospace.toml
+.bash*
 .zsh*
 
 {{ end -}}
