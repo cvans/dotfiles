@@ -7,10 +7,7 @@ set -euo pipefail
 echo "Setting default apps..."
 
 echo "Setting helium-browser as default"
-env -u BROWSER xdg-settings set default-web-browser helium.desktop
-
-echo "Setting ghostty as default"
-omarchy-default-terminal ghostty
+env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser helium.desktop
 
 echo "Finished setting default apps..."
 
@@ -35,24 +32,47 @@ sudo systemctl enable --now keyd
 
 echo "Finished keyd setup..."
 
-echo "Adding current user to libvirt group..."
+echo "Configuring virt-manager for qemu:///system..."
 
-if ! getent group libvirt >/dev/null; then
-  echo "Creating libvirt group..."
-  sudo groupadd libvirt
+# Arch's libvirt package creates both the group and the QEMU service account.
+user=$(id -un)
+if ! id -nG "$user" | grep -qw libvirt; then
+  sudo usermod -aG libvirt "$user"
+  echo "Log out and back in before using virt-manager."
 fi
 
-if id -nG "$USER" | grep -qw libvirt; then
-  echo "User $USER is already in libvirt group. Nothing to do."
+# Allow traversal to readable ISOs in Downloads without listing the home directory.
+if ! sudo -u libvirt-qemu test -x "$HOME"; then
+  setfacl -m u:libvirt-qemu:--x "$HOME"
+fi
+
+# Arch normally grants access directly. Only add the service account if needed.
+for node in /dev/dri/renderD*; do
+  [[ -c "$node" ]] || continue
+  if ! sudo -u libvirt-qemu test -r "$node" || ! sudo -u libvirt-qemu test -w "$node"; then
+    sudo usermod -aG render libvirt-qemu
+    break
+  fi
+done
+
+# Preserve legacy installations. libvirtd conflicts with the modular daemons.
+if systemctl is-active --quiet libvirtd.socket libvirtd.service ||
+   systemctl is-enabled --quiet libvirtd.socket libvirtd.service; then
+  sudo systemctl enable --now libvirtd.service
 else
-  sudo usermod -aG libvirt "$USER"
-  echo "User $USER added to libvirt group..."
-  echo "⚠️ Please log out and back in (or restart your session) for changes to take effect..."
+  sudo systemctl enable --now virt{qemu,network,storage,nodedev}d.socket
 fi
 
-echo "Enabling and starting libvirt..."
-sudo systemctl enable --now libvirtd.service
+# Nested hosts may already use the default subnet for their outer gateway.
+if ! systemd-detect-virt --vm --quiet; then
+  virsh_system=(sudo virsh -c qemu:///system)
+  "${virsh_system[@]}" net-autostart default
+  inactive=$("${virsh_system[@]}" net-list --inactive --name)
+  if grep -Fxq default <<< "$inactive"; then
+    "${virsh_system[@]}" net-start default
+  fi
+fi
 
-echo "Completed libvirt setup..."
+echo "Completed libvirt setup."
 {{ end -}}
 {{ end -}}

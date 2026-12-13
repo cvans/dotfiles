@@ -2,38 +2,26 @@
 {{ if eq .chezmoi.osRelease.id "omarchy" -}}
 #!/usr/bin/env bash
 
-set  -eufo pipefail
+set -euo pipefail
 
-echo -e "Starting setup for Arch Linux packages..."
-
-# Packages provided by Omarchy and intentionally omitted below. Add them back
-# if this configuration is used on a plain Arch Linux installation:
-#   btop eza fcitx5 fcitx5-gtk fcitx5-qt fzf imagemagick imv lazygit
-#   mpv noto-fonts-cjk tmux xdg-desktop-portal
-#   xdg-desktop-portal-gtk xdg-desktop-portal-hyprland zoxide
-#   mise neovim ttf-jetbrains-mono ttf-jetbrains-mono-nerd
-# flatseal is installed below as a Flatpak rather than an Arch package.
+echo "Starting setup for Omarchy packages..."
 
 packages=(
   7zip
   anki
-  dnsmasq
   duf
   fcitx5-configtool
-  fcitx5-mozc
   flatpak
   foliate
-  ghostty
   keyd
-  edk2-ovmf
-  libvirt
-  qemu-desktop
   samba
-  swtpm
   tesseract-data-jpn
-  virt-manager
   wireguard-tools
   yazi
+  virt-manager
+  qemu-desktop
+  dnsmasq
+  swtpm
 )
 
 # Packages from the AUR.
@@ -42,9 +30,10 @@ aur_packages=(
 )
 
 omarchy pkg add "${packages[@]}"
+omarchy install terminal ghostty
 omarchy pkg aur add "${aur_packages[@]}"
 
-echo "Finished installing Arch Linux packages..."
+echo "Finished installing Omarchy packages..."
 
 echo "Installing flatpak and packages..."
 
