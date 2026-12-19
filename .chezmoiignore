@@ -5,6 +5,7 @@ root/
 
 # files to exclude from macOS
 .config/hypr/
+.config/umbriel/
 .local/bin/omarchy-capture-text-japanese
 .bash*
 
@@ -23,12 +24,14 @@ root/
 
 # files to exclude from Omarchy
 .config/ghostty/
+.config/umbriel/
 .local/share/theme-library/
 .local/bin/theme-set
 .config/karabiner
 .config/mise/
 .config/starship.toml
 .aerospace.toml
+.bash*
 .zsh*
 
 {{ end -}}
