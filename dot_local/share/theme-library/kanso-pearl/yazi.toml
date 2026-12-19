@@ -1,0 +1,126 @@
+# Yazi theme: Kanso Pearl
+# Converted from webhooked/kanso.nvim extras/yazi/kanso-pearl.yazi to the current Yazi schema.
+
+[mgr]
+cwd = { fg = "#77713f" }
+
+find_keyword  = { fg = "#cc6d00", bg = "#f2f1ef", bold = true }
+find_position = {}
+
+marker_copied   = { fg = "#6f894e", bg = "#6f894e" }
+marker_cut      = { fg = "#c84053", bg = "#c84053" }
+marker_marked   = { fg = "#624c83", bg = "#624c83" }
+marker_selected = { fg = "#cc6d00", bg = "#cc6d00" }
+
+count_copied   = { fg = "#f2f1ef", bg = "#6f894e" }
+count_cut      = { fg = "#f2f1ef", bg = "#c84053" }
+count_selected = { fg = "#f2f1ef", bg = "#77713f" }
+
+border_symbol = "│"
+border_style  = { fg = "#545464" }
+
+[tabs]
+active   = { fg = "#f2f1ef", bg = "#4d699b", bold = true }
+inactive = { fg = "#4d699b", bg = "#f2f1ef" }
+
+[mode]
+normal_main = { fg = "#f2f1ef", bg = "#4d699b", bold = true }
+normal_alt  = { fg = "#4d699b", bg = "#f2f1ef" }
+select_main = { fg = "#f2f1ef", bg = "#624c83", bold = true }
+select_alt  = { fg = "#624c83", bg = "#f2f1ef" }
+unset_main  = { fg = "#f2f1ef", bg = "#77713f", bold = true }
+unset_alt   = { fg = "#77713f", bg = "#f2f1ef" }
+
+[indicator]
+parent  = { reversed = true }
+current = { reversed = true }
+preview = { reversed = true }
+
+[status]
+overall   = { fg = "#43436c", bg = "#f2f1ef" }
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+perm_sep   = { fg = "#624c83" }
+perm_type  = { fg = "#6f894e" }
+perm_read  = { fg = "#77713f" }
+perm_write = { fg = "#d7474b" }
+perm_exec  = { fg = "#5e857a" }
+
+progress_label  = { fg = "#4d699b", bold = true }
+progress_normal = { fg = "#4d699b", bg = "#f2f1ef" }
+progress_error  = { fg = "#d7474b", bg = "#f2f1ef" }
+
+[which]
+border          = { fg = "#5a7785" }
+cols            = 2
+mask            = { bg = "#f2f1ef" }
+cand            = { fg = "#4d699b" }
+rest            = { fg = "#6D6F6E" }
+desc            = { fg = "#545464" }
+separator       = " - "
+separator_style = { fg = "#8a8980" }
+
+[confirm]
+border  = { fg = "#5a7785" }
+title   = { fg = "#5a7785" }
+btn_yes = { reversed = true }
+btn_no  = {}
+
+[spot]
+border   = { fg = "#5a7785" }
+title    = { fg = "#5a7785" }
+tbl_col  = { fg = "#4d699b" }
+tbl_cell = { fg = "#77713f", reversed = true }
+
+[notify]
+title_info  = { fg = "#6f894e" }
+title_warn  = { fg = "#77713f" }
+title_error = { fg = "#d7474b" }
+
+[pick]
+border   = { fg = "#5a7785" }
+active   = { fg = "#624c83", bold = true }
+inactive = {}
+
+[input]
+border   = { fg = "#5a7785" }
+title    = {}
+value    = {}
+selected = { reversed = true }
+
+[cmp]
+border   = { fg = "#5a7785" }
+active   = { reversed = true }
+inactive = {}
+
+[tasks]
+border  = { fg = "#5a7785" }
+title   = {}
+hovered = { fg = "#624c83", bold = true }
+
+[help]
+border  = { fg = "#5a7785" }
+chord   = { fg = "#5e857a" }
+action  = { fg = "#624c83" }
+hovered = { reversed = true, bold = true }
+
+[filetype]
+rules = [
+	# Image
+	{ mime = "**/image/*", fg = "#77713f" },
+	# Media
+	{ mime = "**/{audio,video}/*", fg = "#624c83" },
+	# Archive
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#c84053" },
+	# Document
+	{ mime = "**/application/{pdf,doc,rtf,vnd.*}", fg = "#597b75" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "#6D6F6E" },
+	# Special files
+	{ url = "*", is = "orphan", fg = "#d7474b" },
+	{ url = "*", is = "exec", fg = "#6e915f" },
+	# Fallback
+	{ url = "*", fg = "#545464" },
+	{ url = "*/", fg = "#4d699b" },
+]

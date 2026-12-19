@@ -16,7 +16,7 @@ after-startup-command = []
 exec-on-workspace-change = []
 
 # Start AeroSpace at login
-start-at-login = true
+start-at-login = false
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 # Disabled: flattening reorders windows after leaving fullscreen video (AeroSpace discussion #984)
@@ -94,6 +94,8 @@ automatically-unhide-macos-hidden-apps = true
     # See: https://nikitabobko.github.io/AeroSpace/commands#exec-and-forget
     # You can uncomment the following lines to open up terminal with alt + enter shortcut
     # (like in i3)
+
+    # apps
     cmd-alt-ctrl-enter = '''exec-and-forget osascript -e '
     tell application "Rex"
       if it is running then
@@ -105,18 +107,18 @@ automatically-unhide-macos-hidden-apps = true
       end if
     end tell'
     '''
-
     cmd-alt-ctrl-b = 'exec-and-forget open -n -a Helium'
     cmd-alt-ctrl-shift-b = 'exec-and-forget open -n -a Helium --args --incognito'
     cmd-alt-ctrl-c = 'exec-and-forget open -n -a "Google Chrome" --args --incognito'
-
     cmd-alt-ctrl-e = 'exec-and-forget open -a Finder'
-
     cmd-alt-ctrl-a = 'exec-and-forget open -a Anki'
+    cmd-alt-ctrl-slash = 'exec-and-forget open -a 1Password'
+
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#layout
-    cmd-alt-ctrl-slash = 'layout tiles horizontal vertical'
-    cmd-alt-ctrl-comma = 'layout accordion horizontal vertical'
+    cmd-alt-ctrl-t = ['layout floating tiling']
+    cmd-alt-ctrl-d = ['layout accordion tiles']
+    cmd-alt-ctrl-f = 'fullscreen'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#focus
     cmd-alt-ctrl-h = 'focus left'
@@ -162,11 +164,6 @@ automatically-unhide-macos-hidden-apps = true
     alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
 
     # Float window
-    cmd-alt-ctrl-t = ['layout floating tiling']
-
-    cmd-alt-ctrl-d = ['layout accordion tiles']
-
-    cmd-alt-ctrl-f = 'fullscreen'
 
     cmd-alt-ctrl-left = ['join-with left']
     cmd-alt-ctrl-down = ['join-with down']
