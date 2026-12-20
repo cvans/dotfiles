@@ -11,6 +11,7 @@
 
 # Applications
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
+"Mod+N" = { action = "spawn ghostty -e nvim", repeat = false }
 "Mod+A" = { action = "spawn anki", repeat = false }
 "Mod+E" = { action = "spawn luciole", repeat = false }
 "Mod+B" = { action = "spawn helium-browser", repeat = false }
@@ -31,7 +32,8 @@
 
 
 # Window state and layout
-"Mod+D" = { action = "workspace-set-layout toggle dwindle scrolling stacking", repeat = false }
+"Mod+D" = { action = "workspace-set-layout toggle dwindle scrolling", repeat = false }
+"Mod+Shift+D" = { action = "workspace-set-layout stacking", repeat = false }
 "Mod+W" = { action = "window-close", repeat = false }
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
