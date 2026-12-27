@@ -258,7 +258,13 @@ apply_ghostty_theme() {
   copy_required_file "$theme_path/ghostty.conf" "$GHOSTTY_THEME_FILE" || return 1
 
   # Ghostty 1.2+ reloads its config on SIGUSR2.
-  pkill -USR2 -x ghostty 2>/dev/null || true
+  if [[ "$(uname -s)" == Darwin ]]; then
+    # macOS pkill skips its own ancestors unless given -a, which would miss
+    # Ghostty whenever this script is run from inside it.
+    pkill -USR2 -a -x ghostty 2>/dev/null || true
+  else
+    pkill -USR2 -x ghostty 2>/dev/null || true
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -366,11 +372,30 @@ apply_theme_macos() {
 # Arch
 # ---------------------------------------------------------------------------
 
+apply_noctalia_theme() {
+  local palette="$1/noctalia.json"
+  local palette_dir="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/palettes"
+  local answer
+
+  [[ -f "$palette" ]] || return 0
+  printf 'Apply the Noctalia theme as well? [y/N] ' >&2
+  IFS= read -r answer || return 0
+  case "${answer,,}" in
+  y | yes) ;;
+  *) return 0 ;;
+  esac
+
+  copy_required_file "$palette" "$palette_dir/noctalia.json" || return 1
+  noctalia msg color-scheme-set custom noctalia || return 1
+  noctalia msg config-reload
+}
+
 apply_theme_arch() {
   local theme_path="$1"
 
   apply_common_files "$theme_path" || return 1
-  apply_ghostty_theme "$theme_path"
+  apply_ghostty_theme "$theme_path" || return 1
+  apply_noctalia_theme "$theme_path"
 }
 
 # ---------------------------------------------------------------------------
