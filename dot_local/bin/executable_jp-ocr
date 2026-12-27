@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Reads a PNG on stdin, copies the recognised Japanese text to the clipboard.
+# "jp-ocr --stdout" prints it instead.
+set -euo pipefail
+
+app="$HOME/.local/share/jp-ocr"
+
+if ! text=$("$app/.venv/bin/python" "$app/jp-ocr.py"); then
+  notify-send -a jp-ocr -u critical "Japanese OCR failed" "Run jp-ocr --stdout < image.png for details"
+  exit 1
+fi
+
+if [[ "${1:-}" == "--stdout" ]]; then
+  printf '%s\n' "$text"
+elif [[ -z "$text" ]]; then
+  notify-send -a jp-ocr "Japanese OCR" "No text found"
+else
+  printf '%s' "$text" | wl-copy
+  notify-send -a jp-ocr "Copied text" "$text"
+fi

@@ -1,0 +1,23 @@
+[project]
+name = "jp-ocr"
+version = "1.0.0"
+requires-python = "==3.13.*"
+dependencies = ["owocr[screenai]==1.26.8"]
+
+[tool.uv]
+package = false
+python-preference = "only-managed"
+environments = ["sys_platform == 'linux'"]
+# Only owocr's OCR module is used; skip its GUI, capture and tray dependencies.
+override-dependencies = [
+  "pygobject; sys_platform == 'never'",
+  "pywayland; sys_platform == 'never'",
+  "pynputfix; sys_platform == 'never'",
+  "pystrayfix; sys_platform == 'never'",
+  "desktop-notifier; sys_platform == 'never'",
+  "mss; sys_platform == 'never'",
+  "obsws-python; sys_platform == 'never'",
+  "pyperclip; sys_platform == 'never'",
+  "websockets; sys_platform == 'never'",
+  "psutil; sys_platform == 'never'",
+]

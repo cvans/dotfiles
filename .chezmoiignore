@@ -6,16 +6,18 @@ root/
 # files to exclude from macOS
 .config/hypr/
 .config/umbriel/
-.local/bin/omarchy-capture-text-japanese
+.config/mise/conf.d/
+.config/screen_ai
+.local/bin/jp-ocr
+.local/share/jp-ocr/
 .bash*
 
 {{- else if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") }}
 
 # files to exclude from Arch
 .config/hypr/
-.local/bin/omarchy-capture-text-japanese
 .config/karabiner
-.config/mise/
+.config/mise/config.toml
 .config/starship.toml
 .aerospace.toml
 .zsh*
@@ -25,6 +27,9 @@ root/
 # files to exclude from Omarchy
 .config/ghostty/
 .config/umbriel/
+.config/screen_ai
+.local/bin/jp-ocr
+.local/share/jp-ocr/
 .local/share/theme-library/
 .local/bin/theme-set
 .config/karabiner

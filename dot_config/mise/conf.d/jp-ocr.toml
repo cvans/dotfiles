@@ -1,0 +1,11 @@
+# Japanese OCR (~/.local/bin/jp-ocr)
+[tools]
+uv = "latest"
+
+[tools."http:screen-ai"]
+version = "153.12"
+url = "https://chrome-infra-packages.appspot.com/dl/chromium/third_party/screen-ai/linux/+/version:{{ version }}"
+checksum = "sha256:0383f0bc4ca4c6963d8765c838933067c0c35ddd1f6c4ea051475dd1ae7038a1"
+format = "zip"
+strip_components = 0
+bin_path = "resources"

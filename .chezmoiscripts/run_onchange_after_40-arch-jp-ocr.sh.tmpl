@@ -1,0 +1,11 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Reruns when these change:
+# {{ include "dot_config/mise/conf.d/jp-ocr.toml" | sha256sum }}
+# {{ include "dot_local/share/jp-ocr/uv.lock" | sha256sum }}
+export PATH="$HOME/.local/bin:$PATH"
+mise install --yes uv http:screen-ai
+mise exec uv -- uv sync --locked --project "$HOME/.local/share/jp-ocr"
+{{ end -}}
