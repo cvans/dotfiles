@@ -1,2 +1,88 @@
-[flavor]
-dark = "everforest-medium"
+# Nocturne • Install as theme.toml in Yazi's configuration directory.
+[app]
+overall = { fg = "#D3C6AA" }
+
+[mgr]
+cwd = { fg = "#7FBBB3" }
+border_style = { fg = "#414547" }
+find_keyword = { fg = "#DBBC7F", bold = true, underline = true }
+find_position = { fg = "#7FBBB3" }
+symlink_target = { fg = "#A9A290", italic = true }
+marker_copied = { fg = "#7FBBB3", bg = "#7FBBB3" }
+marker_cut = { fg = "#E67E80", bg = "#E67E80" }
+marker_marked = { fg = "#A7C080", bg = "#A7C080" }
+marker_selected = { fg = "#DBBC7F", bg = "#DBBC7F" }
+count_copied = { fg = "#1E2326", bg = "#7FBBB3" }
+count_cut = { fg = "#1E2326", bg = "#E67E80" }
+count_selected = { fg = "#1E2326", bg = "#DBBC7F" }
+
+[tabs]
+active = { fg = "#1E2326", bg = "#A7C080" }
+inactive = { fg = "#A7C080", bg = "#2E3336" }
+
+[mode]
+normal_main = { fg = "#1E2326", bg = "#A7C080" }
+normal_alt = { fg = "#A7C080", bg = "#2E3336" }
+select_main = { fg = "#1E2326", bg = "#DBBC7F" }
+select_alt = { fg = "#DBBC7F", bg = "#2E3336" }
+unset_main = { fg = "#1E2326", bg = "#E67E80" }
+unset_alt = { fg = "#E67E80", bg = "#2E3336" }
+
+[indicator]
+parent = { fg = "#1E2326", bg = "#A7C080" }
+current = { fg = "#1E2326", bg = "#7FBBB3" }
+preview = { underline = true }
+
+[status]
+overall = { fg = "#D3C6AA" }
+perm_sep = { fg = "#A9A290" }
+perm_type = { fg = "#A7C080" }
+perm_read = { fg = "#DBBC7F" }
+perm_write = { fg = "#E67E80" }
+perm_exec = { fg = "#7FBBB3" }
+progress_normal = { fg = "#1E2326", bg = "#7FBBB3" }
+progress_error = { fg = "#1E2326", bg = "#E67E80" }
+
+[notify]
+title_info = { fg = "#7FBBB3" }
+title_warn = { fg = "#DBBC7F" }
+title_error = { fg = "#E67E80" }
+
+[filetype]
+rules = [
+  { url = "*", is = "orphan", fg = "#E67E80" },
+  { url = "*/", fg = "#A7C080" },
+  { url = "*", is = "exec", fg = "#7FBBB3" },
+  { mime = "**/image/*", fg = "#DBBC7F" },
+  { mime = "**/{audio,video}/*", fg = "#7FBBB3" },
+  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#DBBC7F" },
+]
+
+[which]
+border = { fg = "#A9A290" }
+
+[confirm]
+border = { fg = "#A9A290" }
+title = { fg = "#A7C080" }
+
+[spot]
+border = { fg = "#A9A290" }
+title = { fg = "#A7C080" }
+
+[pick]
+border = { fg = "#A9A290" }
+
+[input]
+border = { fg = "#A9A290" }
+title = { fg = "#A7C080" }
+value = { fg = "#D3C6AA" }
+
+[cmp]
+border = { fg = "#A9A290" }
+
+[tasks]
+border = { fg = "#A9A290" }
+title = { fg = "#A7C080" }
+
+[help]
+border = { fg = "#A9A290" }
