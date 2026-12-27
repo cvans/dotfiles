@@ -40,7 +40,9 @@ mode = "3840x1600@60"
 # Appearance
 
 [appearance.blur]
-radius = 3
+passes = 3
+radius = 6
+noise = 0.02
 
 # ==============================================================================
 # Effects
@@ -71,6 +73,13 @@ default_extent_fraction = 0.333
 
 # ==============================================================================
 # Window rules
+
+[[window_rule]]
+blur = true
+
+# [[window_rule]]
+# match.is_focused = false
+# opacity = 0.95
 
 [[window_rule]]
 match.app_id = "^dev.noctalia.Noctalia$"
